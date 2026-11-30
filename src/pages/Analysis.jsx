@@ -1,13 +1,14 @@
+import DownloadableChart from "../components/Common/DownloadableChart";
 import LoadingSkeleton from "../components/Common/LoadingSkeleton";
 import { formatNumber, formatValue } from "../utils/formatNumbers";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import MapDashboard from "./MapDashboard";
 import useMiningAnalysisStore from "../store/miningAnalysisStore";
 
 function MetricChart({ title, data, field, line = false }) {
   const Chart = line ? LineChart : BarChart;
-  return <section className="bg-white rounded-xl p-4 shadow min-w-0"><h2 className="font-semibold mb-2">{title}</h2><div className="h-60"><ResponsiveContainer><Chart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="year" {...(line ? { type: "number", domain: [2000, 2023], ticks: [2000, 2005, 2010, 2015, 2020, 2023] } : { type: "category", interval: 0 })} /><YAxis tickFormatter={formatNumber} /><Tooltip formatter={formatNumber} />{line ? <Line dataKey={field} stroke="#2563eb" /> : <Bar dataKey={field} fill="#2563eb" maxBarSize={42} />}</Chart></ResponsiveContainer></div></section>;
+  return <section className="bg-white rounded-xl p-4 shadow min-w-0"><h2 className="font-semibold mb-2">{title}</h2><div className="h-60"><DownloadableChart><Chart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="year" {...(line ? { type: "number", domain: [2000, 2023], ticks: [2000, 2005, 2010, 2015, 2020, 2023] } : { type: "category", interval: 0 })} /><YAxis tickFormatter={formatNumber} /><Tooltip formatter={formatNumber} />{line ? <Line dataKey={field} stroke="#2563eb" /> : <Bar dataKey={field} fill="#2563eb" maxBarSize={42} />}</Chart></DownloadableChart></div></section>;
 }
 export default function Analysis() {
   const { data, error, loading, load } = useMiningAnalysisStore();

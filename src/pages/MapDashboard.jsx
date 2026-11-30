@@ -106,6 +106,7 @@ export default function MapDashboard({ analysisLayer = null, analysisMine = null
     zoom: 5,
   });
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [resultsVisible, setResultsVisible] = useState(true);
   const [basemap, setBasemap] = useState("satellite");
   const [showBasemapPanel, setShowBasemapPanel] = useState(false);
   const [popupCoords, setPopupCoords] = useState(null);
@@ -310,8 +311,8 @@ export default function MapDashboard({ analysisLayer = null, analysisMine = null
         ))}
         {!analysisMode && mapLoaded && layerVisibility.zaf_adm0 && <ZafAdm0 TILE_SERVER={TILE_SERVER} />}
         {!analysisMode && mapLoaded && layerVisibility.mines_aoi && <MinesAoi TILE_SERVER={TILE_SERVER} />}
-        {analysisMode && changeTile && <Source key={changeTile} id="change-raster" type="raster" tiles={[changeTile]} tileSize={256}><Layer id="change-raster-layer" type="raster" /></Source>}
-        {analysisMode && hotspotData && <Source id="hotspot-grid" type="geojson" data={hotspotData}>
+        {analysisMode && resultsVisible && changeTile && <Source key={changeTile} id="change-raster" type="raster" tiles={[changeTile]} tileSize={256}><Layer id="change-raster-layer" type="raster" /></Source>}
+        {analysisMode && resultsVisible && hotspotData && <Source id="hotspot-grid" type="geojson" data={hotspotData}>
           <Layer id="hotspot-fill" type="fill" paint={{"fill-color": ["match", ["get", "category"], "hotspot_99", "#99000d", "hotspot_95", "#ef3b2c", "hotspot_90", "#fcae91", "not_significant", "#d9d9d9", "coldspot_90", "#bdd7e7", "coldspot_95", "#3182bd", "coldspot_99", "#08519c", "#737373"], "fill-opacity": 0.8, "fill-outline-color": "#888888"}} />
         </Source>}
         <NavigationControl position="top-right" />
@@ -323,7 +324,8 @@ export default function MapDashboard({ analysisLayer = null, analysisMine = null
             positionClassName="relative" items={(layer.classes || []).map((entry) => ({ label: entry.name, color: entry.color }))} />
         ))}
       </div>}
-      {analysisLegend?.length > 0 && <VectorLegend title="Analysis legend" items={analysisLegend.map((item) => ({ label: item.label, color: item.color }))} />}
+      {resultsVisible && analysisLegend?.length > 0 && <VectorLegend title="Analysis legend" items={analysisLegend.map((item) => ({ label: item.label, color: item.color }))} />}
+      {analysisMode && <label className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded bg-white p-2 text-sm shadow"><input type="checkbox" checked={resultsVisible} onChange={e => setResultsVisible(e.target.checked)} /> Show results</label>}
       {/* Basemap Switch Panel */}
       <div className="absolute top-32 right-2 z-10">
         <button

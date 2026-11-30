@@ -1,3 +1,4 @@
+import { earthEngineFetch } from "./earthEngineFetch.js";
 // Earth Engine uses the existing Python service, separate from the dashboard API.
 export const EARTH_ENGINE_BASE_URL = "http://localhost:8000";
 
@@ -34,7 +35,7 @@ export async function fetchClassificationMap(params, sessionId) {
   }
   const validationError = validateClassificationDate(params.date);
   if (validationError) throw new Error(validationError);
-  const response = await fetch(
+  const response = await earthEngineFetch(
     `${EARTH_ENGINE_BASE_URL}/earthengine/classification/map?session_id=${encodeURIComponent(sessionId)}`,
     {
       method: "POST",

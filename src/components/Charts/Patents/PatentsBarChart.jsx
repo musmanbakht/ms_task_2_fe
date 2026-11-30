@@ -1,3 +1,4 @@
+import DownloadableChart from "../../Common/DownloadableChart";
 import React, { useMemo } from "react";
 import {
   BarChart,
@@ -6,7 +7,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Cell,
 } from "recharts";
 
@@ -64,7 +64,7 @@ export default function PatentsBarChart({
       </div>
       <div className="p-2 flex-auto">
         <div className="relative h-[350px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <DownloadableChart width="100%" height="100%">
             <BarChart
               data={chartData}
               margin={{ top: 20, right: 30, left: 0, bottom: 50 }}
@@ -114,7 +114,7 @@ export default function PatentsBarChart({
                 })}
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
+          </DownloadableChart>
         </div>
       </div>
     </div>

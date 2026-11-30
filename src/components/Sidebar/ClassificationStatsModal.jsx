@@ -1,7 +1,8 @@
+import DownloadableChart from "../Common/DownloadableChart";
 import { formatNumber, formatValue } from "../../utils/formatNumbers";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from "recharts";
 
 const names = ["Water", "Barren", "Vegetation", "Mining"];
 const percent = (value) => value == null ? "Unavailable" : `${(value * 100).toFixed(2)}%`;
@@ -10,11 +11,11 @@ const title = (key) => key.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUppe
 
 function Chart({ title: heading, data, bars, percentAxis = false }) {
   return <section className="rounded-xl border p-4 min-w-0"><h3 className="font-semibold mb-3">{heading}</h3>
-    <div style={{ width: "100%", height: 260 }}><ResponsiveContainer><BarChart data={data} margin={{ bottom: 50 }}>
+    <div style={{ width: "100%", height: 260 }}><DownloadableChart><BarChart data={data} margin={{ bottom: 50 }}>
       <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} height={65} fontSize={10} />
       <YAxis domain={percentAxis ? [0, 100] : [0, "auto"]} tickFormatter={formatNumber} /><Tooltip formatter={formatNumber} /><Legend verticalAlign="top" />
       {bars.map((bar) => <Bar key={bar.key} dataKey={bar.key} name={bar.label} fill={bar.color} />)}
-    </BarChart></ResponsiveContainer></div>
+    </BarChart></DownloadableChart></div>
   </section>;
 }
 
@@ -50,6 +51,7 @@ export default function ClassificationStatsModal({ layer, onClose }) {
           {!!importance.length && <Chart title="Feature importance" data={importance} bars={[{key:"value",label:"Importance",color:"#7c3aed"}]} />}
           <section className="rounded-xl border p-4 overflow-auto"><h3 className="font-semibold mb-3">Confusion matrix</h3><p className="text-xs mb-2">Rows: reference class; columns: predicted class.</p><table className="text-sm border-collapse"><thead><tr><th className="p-2">Reference / predicted</th>{names.map(n => <th className="p-2" key={n}>{n}</th>)}</tr></thead><tbody>{(record.confusion_matrix || []).map((row, i) => <tr key={i}><th className="p-2 text-left">{names[i] ?? i}</th>{row.map((v, j) => <td className="border p-2 text-right" key={j}>{v}</td>)}</tr>)}</tbody></table></section>
         </div>
+        <section className="mt-5 rounded-xl border p-4"><h3 className="font-semibold">Mining sample preparation</h3><p className="text-xs text-gray-600 mt-1">Model-level values repeated across mine records.</p><dl className="mt-2 grid sm:grid-cols-2 gap-x-6">{[["Sampling method",record.mining_sampling_method],["Polygon source year",record.mining_polygon_source_year],["Edge trim (%)",record.edge_trim_percent],["Inward buffer (m)",record.mining_inward_buffer_metres],["Mining polygon count",record.mining_polygon_count],["Buffered polygons",record.buffered_mining_polygon_count],["Target pixels",record.target_mining_pixels],["Extracted pixels",record.extracted_mining_pixels],["Training samples",record.mining_training_samples],["Testing samples",record.mining_testing_samples],["Balanced training",record.balanced_mining_training_samples],["Balanced testing",record.balanced_mining_testing_samples],["Predictor count",record.predictor_count],["Spatial resolution (m)",record.spatial_resolution]].map(([label,value])=><div key={label} className="flex justify-between gap-3 border-b py-2 text-sm"><dt className="font-medium">{label}</dt><dd>{formatValue(value)}</dd></div>)}</dl></section>
         <details className="mt-5"><summary className="cursor-pointer font-semibold">All statistics and model settings</summary><dl className="mt-3 grid gap-2">{Object.entries(record).map(([key, value]) => <div key={key} className="border-b pb-2"><dt className="font-medium">{title(key)}</dt><dd className="break-all text-sm">{formatValue(value)}</dd></div>)}</dl></details>
       </>}
     </div></div>, document.body);

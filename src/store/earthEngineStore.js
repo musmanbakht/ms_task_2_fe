@@ -1,3 +1,4 @@
+import { earthEngineFetch } from "../API/earthEngineFetch.js";
 import { create } from "zustand";
 import { EARTH_ENGINE_BASE_URL, fetchClassificationMap } from "../API/earthEngine.js";
 
@@ -103,7 +104,7 @@ const useEarthEngineStore = create((set, get) => ({
     set({ loading: true, error: null });
 
     try {
-      const response = await fetch(
+      const response = await earthEngineFetch(
         `${API_BASE_URL}/earthengine/get-map?session_id=${sessionId}`,
         {
           method: "POST",

@@ -1,3 +1,4 @@
+import { earthEngineFetch } from "../API/earthEngineFetch.js";
 import { create } from "zustand";
 import { EARTH_ENGINE_BASE_URL } from "../API/earthEngine.js";
 
@@ -7,7 +8,7 @@ const endpoint = `${EARTH_ENGINE_BASE_URL}/api/mining/hotspot-analysis`;
 
 async function request(sessionId) {
   const url = sessionId ? `${endpoint}?session_id=${encodeURIComponent(sessionId)}` : endpoint;
-  const response = await fetch(url);
+  const response = await earthEngineFetch(url);
   let body;
   try { body = await response.json(); } catch { throw new Error("The analysis service returned an invalid response."); }
   if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Analysis request failed.");

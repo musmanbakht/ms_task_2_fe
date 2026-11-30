@@ -1,3 +1,4 @@
+import DownloadableChart from "../../Common/DownloadableChart";
 import React, { useMemo, useState } from "react";
 import {
   LineChart,
@@ -6,7 +7,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Brush,
 } from "recharts";
 
@@ -186,7 +186,7 @@ export default function PublicationLineChart({ publicationCountPerMonth }) {
       {/* Chart */}
       <div className="p-4 flex-auto">
         <div className="relative h-[350px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <DownloadableChart width="100%" height="100%">
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
@@ -260,7 +260,7 @@ export default function PublicationLineChart({ publicationCountPerMonth }) {
                 />
               )}
             </LineChart>
-          </ResponsiveContainer>
+          </DownloadableChart>
         </div>
       </div>
     </div>

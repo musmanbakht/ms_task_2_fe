@@ -13,7 +13,7 @@ const Sidebar = () => {
   const { isOpen, toggleSidebar } = useSidebarStore();
   const { pathname } = useLocation();
   const { year, selectYear } = useSavedClassification();
-  const content = <div className="flex flex-col gap-4">{pathname === "/supervised-classification" ? <section className="w-80 rounded-lg bg-white shadow-lg p-4"><h2 className="font-semibold mb-3">Select year</h2><div className="grid grid-cols-3 gap-2">{[2000,2005,2010,2015,2020,2023].map(y => <button key={y} type="button" aria-pressed={year === y} onClick={() => selectYear(y)} className={`rounded-full border px-3 py-2 ${year === y ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>{y}</button>)}</div></section> : <EarthEngineLayerSwitch />}<LayerSwitch /></div>;
+  const content = <div className="flex flex-col gap-4">{pathname === "/supervised-classification" ? <section className="w-80 rounded-lg bg-white shadow-lg p-4"><h2 className="font-semibold mb-3">Select year</h2><div className="grid grid-cols-3 gap-2">{[2000,2005,2010,2015,2020,2023].map(y => <button key={y} type="button" aria-pressed={year === y} onClick={() => selectYear(y)} className={`rounded-full border px-3 py-2 ${year === y ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>{y}</button>)}</div></section> : pathname === "/" ? <EarthEngineLayerSwitch /> : null}<LayerSwitch /></div>;
   return (
     <>
       <aside

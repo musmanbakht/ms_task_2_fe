@@ -1,9 +1,9 @@
+import DownloadableChart from "../../Common/DownloadableChart";
 import React, { useMemo } from "react";
 import {
   PieChart,
   Pie,
   Cell,
-  ResponsiveContainer,
   Tooltip,
   Legend,
 } from "recharts";
@@ -53,7 +53,7 @@ export default function SchoolsPieChart({ data, totalPublications }) {
       {/* Chart */}
       <div className="p-2 flex-auto">
         <div className="relative h-[350px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <DownloadableChart width="100%" height="100%">
             <PieChart>
               <Pie
                 data={chartData}
@@ -79,7 +79,7 @@ export default function SchoolsPieChart({ data, totalPublications }) {
               />
               {/* <Legend layout="vertical" align="right" verticalAlign="middle" /> */}
             </PieChart>
-          </ResponsiveContainer>
+          </DownloadableChart>
         </div>
       </div>
     </div>
