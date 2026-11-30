@@ -17,3 +17,18 @@ test('zero mining fishnet stays transparent with boundary',()=>{
  const panel=vectorPanel({geometry:poly,features:[{type:'Feature',geometry:poly,properties:{category:'unavailable',export_zero_mining:true}}],width:480,height:400,type:'hotspot'});
  const path=panel.canvas.svg.children.find(c=>c.name==='g').children[0];assert.equal(path.attrs.fill,'none');assert.equal(path.attrs.stroke,'#888888');
 });
+
+test('UTM transformation matches a reference coordinate and preserves input geometry', async()=>{
+ const {projectUtm}=await import('../src/components/MapExport/vectorExport.js');
+ const [e,n]=projectUtm([29,-26]);assert.ok(Math.abs(e-700180.5402)<0.1);assert.ok(Math.abs(n-7122784.1642)<0.1);
+ const before=JSON.stringify(polygonWithHole);const panel=vectorPanel({geometry:poly,features:[{type:'Feature',geometry:polygonWithHole,properties:{class:3}}],width:480,height:400,type:'classification'});
+ assert.equal(JSON.stringify(polygonWithHole),before);
+ const labels=panel.canvas.svg.children.filter(e=>e.name==='text').map(e=>e.textContent);
+ assert.ok(labels.some(text=>/m E$/.test(text)));assert.ok(labels.some(text=>/m N$/.test(text)));
+});
+test('GeoJSON CRS is checked, with RFC 7946 default and incompatible CRS rejected',async()=>{
+ const {assertWgs84GeoJSON}=await import('../src/components/MapExport/vectorExport.js');
+ assert.doesNotThrow(()=>assertWgs84GeoJSON({type:'FeatureCollection',features:[]}));
+ assert.doesNotThrow(()=>assertWgs84GeoJSON({crs:{properties:{name:'EPSG:4326'}}}));
+ assert.throws(()=>assertWgs84GeoJSON({crs:{properties:{name:'EPSG:3857'}}}));
+});
