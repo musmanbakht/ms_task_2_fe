@@ -18,7 +18,7 @@ export async function renderPanel(options) {
  }
  throw new Error(`Map panel failed after three attempts: ${last?.message || 'unknown error'}`);
 }
-async function renderPanelOnce({ geometry, tile, features, width, height }) {
+async function renderPanelOnce({ geometry, tile, features, width, height, type }) {
  const scale=width/500, left=Math.round(28*scale), right=Math.round(6*scale), top=Math.round(7*scale), bottom=Math.round(42*scale);
  const mapWidth=width-left-right, mapHeight=height-top-bottom;
  const element=document.createElement('div');Object.assign(element.style,{position:'fixed',left:'-10000px',top:'0',width:`${mapWidth}px`,height:`${mapHeight}px`});document.body.appendChild(element);
@@ -39,9 +39,10 @@ async function renderPanelOnce({ geometry, tile, features, width, height }) {
   ctx.save();ctx.translate(left,top);ctx.beginPath();const polys=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;for(const poly of polys)for(const ring of poly){ring.forEach(([x,y],i)=>{const p=map.project([x,y]);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();}ctx.clip('evenodd');ctx.drawImage(map.getCanvas(),0,0,mapWidth,mapHeight);ctx.restore();
   const sw=map.unproject([0,mapHeight]),ne=map.unproject([mapWidth,0]);
   const stepFor=span=>{const raw=span/4,power=10**Math.floor(Math.log10(raw));return [1,2,5,10].map(n=>n*power).find(n=>n>=raw);};
-  const lonStep=stepFor(ne.lng-sw.lng),latStep=stepFor(ne.lat-sw.lat),font=Math.max(9,10*scale);ctx.font=`${font}px Arial`;ctx.strokeStyle='rgba(65,65,65,0.35)';ctx.lineWidth=Math.max(0.7,scale*0.7);ctx.fillStyle='#202020';
-  for(let lon=Math.ceil(sw.lng/lonStep)*lonStep;lon<ne.lng;lon+=lonStep){const x=left+map.project([lon,0]).x,label=`${Math.abs(lon).toFixed(3)}°${lon>=0?'E':'W'}`,tw=ctx.measureText(label).width;if(x-tw/2<left || x+tw/2>left+mapWidth)continue;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+mapHeight);ctx.stroke();ctx.textAlign='center';ctx.fillText(label,x,top+mapHeight+font+2*scale);}
-  for(let lat=Math.ceil(sw.lat/latStep)*latStep;lat<ne.lat;lat+=latStep){const y=top+map.project([0,lat]).y,label=`${Math.abs(lat).toFixed(3)}°${lat>=0?'N':'S'}`,tw=ctx.measureText(label).width;if(y-tw/2<top || y+tw/2>top+mapHeight)continue;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+mapWidth,y);ctx.stroke();ctx.save();ctx.translate(left-4*scale,y);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText(label,0,0);ctx.restore();}
+  const lonStep=stepFor(ne.lng-sw.lng),latStep=stepFor(ne.lat-sw.lat),font=type==='change' ? 15*width/1455 : Math.max(9,10*scale);ctx.font=`${font}px Arial`;ctx.strokeStyle='rgba(65,65,65,0.35)';ctx.lineWidth=Math.max(0.7,scale*0.7);ctx.fillStyle='#202020';
+  for(let lon=Math.ceil(sw.lng/lonStep)*lonStep;lon<ne.lng;lon+=lonStep){const x=left+map.project([lon,0]).x,label=`${Math.abs(lon).toFixed(3)}°`,tw=ctx.measureText(label).width;if(x-tw/2<left || x+tw/2>left+mapWidth)continue;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+mapHeight);ctx.stroke();ctx.textAlign='center';ctx.fillText(label,x,top+mapHeight+font+2*scale);}
+  for(let lat=Math.ceil(sw.lat/latStep)*latStep;lat<ne.lat;lat+=latStep){const y=top+map.project([0,lat]).y,label=`${Math.abs(lat).toFixed(3)}°`,tw=ctx.measureText(label).width;if(y-tw/2<top || y+tw/2>top+mapHeight)continue;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+mapWidth,y);ctx.stroke();ctx.save();ctx.translate(left-4*scale,y);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText(label,0,0);ctx.restore();}
+  ctx.fillStyle='#202020';ctx.textAlign='right';ctx.font=`bold ${font}px Arial`;ctx.fillText(ne.lat<=0?'S':sw.lat>=0?'N':'±',left-4*scale,top+font);ctx.fillText(sw.lng>=0?'E':ne.lng<=0?'W':'±',left+mapWidth,top+mapHeight+font+2*scale);
   ctx.strokeStyle='#626b73';ctx.strokeRect(left,top,mapWidth,mapHeight);
   try{canvas.toDataURL('image/png');}catch{throw new Error('Map tiles cannot be exported because of browser cross-origin restrictions.');}
   const mid=map.unproject([mapWidth/2,mapHeight/2]);const pixelsPerMeter=maplibregl.MercatorCoordinate.fromLngLat(mid).meterInMercatorCoordinateUnits()*512*2**map.getZoom();

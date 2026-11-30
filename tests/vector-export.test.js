@@ -24,7 +24,7 @@ test('UTM transformation matches a reference coordinate and preserves input geom
  const before=JSON.stringify(polygonWithHole);const panel=vectorPanel({geometry:poly,features:[{type:'Feature',geometry:polygonWithHole,properties:{class:3}}],width:480,height:400,type:'classification'});
  assert.equal(JSON.stringify(polygonWithHole),before);
  const labels=panel.canvas.svg.children.filter(e=>e.name==='text').map(e=>e.textContent);
- assert.ok(labels.some(text=>/m E$/.test(text)));assert.ok(labels.some(text=>/m N$/.test(text)));
+ assert.equal(labels.filter(text=>text==='E').length,1);assert.equal(labels.filter(text=>text==='N').length,1);assert.ok(labels.some(text=>/^\d{6,7} m$/.test(text))); assert.ok(labels.filter(text=>/^\d/.test(text)).every(text=>text.endsWith(' m'))); 
 });
 test('GeoJSON CRS is checked, with RFC 7946 default and incompatible CRS rejected',async()=>{
  const {assertWgs84GeoJSON}=await import('../src/components/MapExport/vectorExport.js');

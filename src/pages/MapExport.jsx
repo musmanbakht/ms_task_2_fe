@@ -167,7 +167,7 @@ function draw(
   );
   y += 75 * k;
   c.font = `bold ${20 * k}px Arial`;
-  c.fillText("Data and processing", x, y);
+  c.fillText("Data and Processing", x, y);
   c.font = `${17 * k}px Arial`;
   const description =
     type === "classification"
@@ -185,11 +185,9 @@ function draw(
             "Landsat classification; Google Earth Engine",
             "Post-classification change detection",
           ];
-  //   if (mode === "vector")
-  //     description.push(`Analysis CRS: ${sourceCrs || "unavailable"}`);
-  //   description.forEach((line, i) =>
-  //     c.fillText(line, x, y + (i + 1) * 26 * k, 365 * k),
-  //   );
+  description.forEach((line, i) =>
+    c.fillText(line, x, y + (i + 1) * 26 * k, 365 * k),
+  );
   y += (description.length + 1) * 26 * k;
   if (type === "classification") {
     y += 24 * k;
@@ -425,6 +423,7 @@ export default function MapExport() {
               ...layer,
               width: pw,
               height: ph,
+              type,
             }),
           );
       }
