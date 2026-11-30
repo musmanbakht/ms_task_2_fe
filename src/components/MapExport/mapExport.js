@@ -3,6 +3,13 @@ import maplibregl from 'maplibre-gl';
 const HOTSPOT = ['match',['get','category'],'hotspot_99','#99000d','hotspot_95','#ef3b2c','hotspot_90','#fcae91','not_significant','#d9d9d9','coldspot_90','#bdd7e7','coldspot_95','#3182bd','coldspot_99','#08519c','#737373'];
 export function boundsFor(geometry) { const numbers=geometry.coordinates.flat(Infinity);const x=[],y=[];for(let i=0;i<numbers.length;i+=2){x.push(numbers[i]);y.push(numbers[i+1]);}return [[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]]; }
 // Retry the panel itself on tile errors so failed requests receive a fresh map/source.
+export function prepareHotspotFeatures(features, minimumCoverage = 0.8) {
+ if (!Array.isArray(features) || !features.length) throw new Error('Hotspot fishnet data is missing.');
+ if (features.some(f => !['Polygon','MultiPolygon'].includes(f.geometry?.type) || !f.geometry.coordinates?.length)) throw new Error('Hotspot fishnet geometry is missing or invalid.');
+ const valid = features.filter(f => Number.isFinite(f.properties?.mining_fraction) && Number.isFinite(f.properties?.valid_coverage) && f.properties.valid_coverage >= minimumCoverage);
+ const zeroMining = valid.length > 0 && valid.every(f => f.properties.mining_fraction === 0);
+ return features.map(f => ({...f, properties:{...f.properties, export_zero_mining: zeroMining && valid.includes(f) && f.properties.reason === 'insufficient_cells_or_zero_variance'}}));
+}
 export async function renderPanel(options) {
  let last;
  for (let attempt=0; attempt<3; attempt++) {
@@ -17,7 +24,7 @@ async function renderPanelOnce({ geometry, tile, features, width, height }) {
  const element=document.createElement('div');Object.assign(element.style,{position:'fixed',left:'-10000px',top:'0',width:`${mapWidth}px`,height:`${mapHeight}px`});document.body.appendChild(element);
  let map;try {
   const source=tile?{type:'raster',tiles:[tile],tileSize:256}:{type:'geojson',data:{type:'FeatureCollection',features}};
-  map=new maplibregl.Map({container:element,interactive:false,attributionControl:false,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:true,antialias:true},style:{version:8,transition:{duration:0,delay:0},sources:{data:source},layers:tile?[{id:'data',type:'raster',source:'data',paint:{'raster-opacity':1,'raster-fade-duration':0}}]:[{id:'data',type:'fill',source:'data',paint:{'fill-color':HOTSPOT,'fill-opacity':0.8,'fill-outline-color':'#888888'}}]}});
+  map=new maplibregl.Map({container:element,interactive:false,attributionControl:false,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:true,antialias:true},style:{version:8,transition:{duration:0,delay:0},sources:{data:source},layers:tile?[{id:'data',type:'raster',source:'data',paint:{'raster-opacity':1,'raster-fade-duration':0}}]:[{id:'data',type:'fill',source:'data',paint:{'fill-color':HOTSPOT,'fill-opacity':['case',['boolean',['get','export_zero_mining'],false],0,0.8],'fill-outline-color':'#888888'}},{id:'zero-grid',type:'line',source:'data',filter:['==',['get','export_zero_mining'],true],paint:{'line-color':'#888888','line-width':1}}]}});
   await new Promise((resolve,reject)=>{
    let fitted=false,done=false;
    const cleanup=()=>{clearTimeout(timer);map.off('load',onLoad);map.off('idle',onIdle);map.off('error',onError);};
